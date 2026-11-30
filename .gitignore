@@ -3,3 +3,7 @@
 package_both.sh
 check_version.sh
 check.sh
+
+# internal design/plan docs (never published)
+.superpowers/
+docs/superpowers/

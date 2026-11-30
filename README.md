@@ -1,11 +1,8 @@
 # GNU-IceCat
 
-[GNU-IceCat](https://www.gnu.org/software/gnuzilla/) package for Debian based distro's.
+[GNU IceCat](https://www.gnu.org/software/gnuzilla/) package for Debian based distros.
 
 ## FOR BUG REPORTS, VISIT: [bug-gnuzilla](https://lists.gnu.org/mailman/listinfo/bug-gnuzilla)
-
-Tested and working on Debian 12 - Version 128.9.0
-- (20.06.2025)
 
 ![screenshot](https://raw.githubusercontent.com/tmiland/GNU-IceCat/master/img/icecat.png)
 
@@ -30,57 +27,36 @@ $ sudo apt update
 ```shell
 $ sudo apt install gnu-icecat
 ```
+
 **Note**
-Package ```icecat``` has changed to ```gnu-icecat```
+The old package ```icecat``` was renamed to ```gnu-icecat```.
 
 To reinstall:
 
 ```shell
-$ sudo apt remove icecat && sudo apt install gnu-icecat
+$ sudo apt remove gnu-icecat && sudo apt install gnu-icecat
 ```
-
-**For most recent version, use the repo**
-
-~~IceCat hasn't been uploaded to their repo since 2019, and the repo option will install from [icecat from home:losuler:icecat project](https://software.opensuse.org//download.html?project=home%3Alosuler%3Aicecat&package=icecat)~~
-
-IceCat will be downloaded from [icecatbrowser.org](https://icecatbrowser.org)
 
 Repo: [deb.tmiland.com](https://github.com/tmiland/deb.tmiland.com)
 
-### Manual install
+### Build from source
 
-Make sure you have the "menu" package and git:
-
-```shell
-$ sudo apt-get install menu && sudo apt-get install git
-```
-
-Using git, grab the latest code for the GNU-IceCat browser package builder:
+GNU no longer ships IceCat binaries; the browser is built here from the
+[gnuzilla](https://git.savannah.gnu.org/cgit/gnuzilla.git) source tree. The build
+needs Docker and ~30 GB of free disk.
 
 ```shell
 $ git clone https://github.com/tmiland/GNU-IceCat.git
-```
-
-CD into the newly cloned git folder, and execute the build tool to generate a new package.
-
-```shell
 $ cd GNU-IceCat
+$ build/build.sh all
 ```
 
-```shell
-$ ./package.sh
-```
+`build/build.sh` runs `makeicecat`, compiles inside a Debian 12 container, and
+writes `gnu-icecat_<version>_amd64.deb` under `/mnt/fast-data/icecat-build/dist`
+(override with `BUILD_ROOT`).
 
-Package.sh will build a DEB package.
-
-Use the dpkg command in terminal to install:
+### Uninstall
 
 ```shell
-$ sudo dpkg -i icecat_[<version>]_amd64.deb
-```
-
-Uninstall the GNU IceCat browser with:
-
-```shell
-$ sudo apt-get remove gnu-icecat
+$ sudo apt remove gnu-icecat
 ```
