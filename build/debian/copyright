@@ -1,0 +1,19 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: GNU IceCat (gnuzilla)
+Source: https://git.savannah.gnu.org/cgit/gnuzilla.git
+
+Files: *
+Copyright: 2009-2026 the GNU IceCat maintainers
+License: MPL-2.0 or GPL-2.0+ or LGPL-2.1+
+ GNU IceCat is tri-licensed, the same way Mozilla Firefox is: MPL/GPL/LGPL.
+ The full licence texts are shipped with the browser under /opt/icecat.
+ .
+ The complete corresponding source for this binary is the gnuzilla tree at
+ commit 65f2436c426d829bf72c5f2fe51a13c7cff5c219
+ (https://cgit.git.savannah.gnu.org/cgit/gnuzilla.git/commit/?id=65f2436c426d829bf72c5f2fe51a13c7cff5c219)
+ applied by ./makeicecat to the Mozilla Firefox 153.8.0esr source archive
+ (https://ftp.mozilla.org/pub/firefox/releases/153.8.0esr/source/firefox-153.8.0esr.source.tar.xz),
+ built on Debian 12 with build/mozconfig from the same commit.
+ .
+ On Debian systems the full text of the MPL-2.0 is in
+ /usr/share/common-licenses/MPL-2.0.

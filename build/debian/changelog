@@ -1,0 +1,7 @@
+gnu-icecat (153.8.0-1gnu1) unstable; urgency=medium
+
+  * First source-built package: GNU IceCat 153.8.0ESR, built from the
+    gnuzilla tree at commit 65f2436 on Debian 12.
+  * Replaces the old downloader package that pulled from icecatbrowser.org.
+
+ -- Tommy Miland (tmiland) <kontakt@tmiland.com>  Sun, 30 Nov 2026 14:00:00 +0000

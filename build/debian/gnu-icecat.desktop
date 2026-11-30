@@ -1,0 +1,25 @@
+[Desktop Entry]
+Encoding=UTF-8
+Exec=/usr/bin/gnu-icecat %u
+Icon=icecat
+Type=Application
+Terminal=false
+MultipleArgs=false
+Name=GNU IceCat
+GenericName=Web Browser
+GenericName[nb]=Nettleser
+GenericName[nn]=Nettlesar
+GenericName[da]=Browser
+GenericName[de]=Web-Browser
+GenericName[es]=Navegador web
+GenericName[fr]=Navigateur web
+GenericName[it]=Browser Web
+GenericName[nl]=Webbrowser
+GenericName[pl]=Przeglądarka WWW
+GenericName[pt_BR]=Navegador Web
+GenericName[ru]=Веб-браузер
+GenericName[sv]=Webbläsare
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
+StartupNotify=false
+StartupWMClass=IceCat
+Categories=Application;Network;WebBrowser;

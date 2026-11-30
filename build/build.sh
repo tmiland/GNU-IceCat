@@ -99,7 +99,8 @@ stage_build() {
         command -v cbindgen >/dev/null 2>&1 || cargo install cbindgen --version 0.29.4 --locked
         cp /repo-build/mozconfig .mozconfig
         ./mach build
-        test -x /build/obj/dist/bin/icecat
+        ./mach package
+        test -f /build/obj/dist/icecat-*.tar.xz
     '
     echo "PASS: obj/dist/bin/icecat"
 }

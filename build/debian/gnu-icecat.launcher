@@ -1,0 +1,3 @@
+#!/bin/sh
+# Launcher for the GNU IceCat tree installed under /opt/icecat.
+exec /opt/icecat/icecat "$@"

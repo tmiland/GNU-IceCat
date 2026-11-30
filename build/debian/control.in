@@ -1,0 +1,15 @@
+Package: gnu-icecat
+Version: @VERSION@
+Architecture: amd64
+Maintainer: Tommy Miland (tmiland) <kontakt@tmiland.com>
+Installed-Size: @INSTALLED_SIZE@
+Depends: @DEPENDS@
+Section: web
+Priority: optional
+Homepage: https://github.com/tmiland/GNU-IceCat
+Description: GNU IceCat is the GNU version of the Firefox browser
+ GNUzilla is the GNU version of the Mozilla suite, and GNU IceCat is the GNU
+ version of the Firefox browser. It is entirely free software, ships only free
+ add-ons, and applies additional privacy defaults.
+ .
+ Built from the gnuzilla source tree (commit 65f2436) on Debian 12.
