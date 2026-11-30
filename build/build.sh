@@ -63,13 +63,51 @@ stage_source() {
 }
 
 usage() {
-    echo "usage: $0 {image|source|all}" >&2
+    echo "usage: $0 {image|source|build|all}" >&2
     exit 2
+}
+
+container() {
+    docker run --rm -u "$(id -u):$(id -g)" \
+        -e HOME=/build/home -e CCACHE_DIR=/build/ccache \
+        -v "$BUILD_ROOT:/build" -v "$REPO/build:/repo-build:ro" \
+        "$IMAGE" bash -c "$1"
+}
+
+stage_build() {
+    local version
+    version=$(cat "$BUILD_ROOT/version") || die "run '$0 source' first"
+    mkdir -p "$BUILD_ROOT/home" "$BUILD_ROOT/ccache"
+    container '
+        set -euo pipefail
+        version='"$version"'
+        src=/build/src/icecat-153.8.0
+        if [ ! -d "$src" ]; then
+            mkdir -p /build/src
+            tar -xjf /build/gnuzilla/output/icecat-"$version".tar.bz2 -C /build/src
+        fi
+        cd "$src"
+        # Rust comes from bootstrap (it exits 1 after installing it on Debian);
+        # cbindgen must be >= 0.29.4 and is not packaged.
+        . /build/home/.cargo/env 2>/dev/null || true
+        if ! command -v cargo >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            ./mach --no-interactive bootstrap --application-choice=browser || true
+            . /build/home/.cargo/env
+        fi
+        export PATH="/build/home/.cargo/bin:$PATH"
+        command -v cbindgen >/dev/null 2>&1 || cargo install cbindgen --version 0.29.4 --locked
+        cp /repo-build/mozconfig .mozconfig
+        ./mach build
+        test -x /build/obj/dist/bin/icecat
+    '
+    echo "PASS: obj/dist/bin/icecat"
 }
 
 case "${1:-}" in
     image)  preflight; build_image ;;
     source) preflight; [ -n "$(docker images -q "$IMAGE")" ] || build_image; stage_source ;;
-    all)    preflight; build_image; stage_source ;;
+    build)  preflight; [ -n "$(docker images -q "$IMAGE")" ] || build_image; stage_build ;;
+    all)    preflight; build_image; stage_source; stage_build ;;
     *)      usage ;;
 esac
