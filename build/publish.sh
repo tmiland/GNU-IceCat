@@ -51,8 +51,17 @@ Or use the apt repo, which serves this same release (install stub):
 https://deb.tmiland.com — \`sudo apt install gnu-icecat\`
 EOF
 
-GH_TOKEN=$(cat ~/.credentials/.ghtoken) gh release create "v$VERSION" \
-    "$BUILD_ROOT/dist/$ASSET" "$BUILD_ROOT/dist/$ASSET.sha256" \
-    --repo "$GH_REPO" \
-    --title "GNU IceCat $VERSION" \
-    --notes-file "$NOTES"
+export GH_TOKEN=$(cat ~/.credentials/.ghtoken)
+if gh release view "v$VERSION" --repo "$GH_REPO" >/dev/null 2>&1; then
+    # Re-run: replace the assets and notes in place (e.g. after a packaging fix).
+    gh release upload "v$VERSION" \
+        "$BUILD_ROOT/dist/$ASSET" "$BUILD_ROOT/dist/$ASSET.sha256" \
+        --repo "$GH_REPO" --clobber
+    gh release edit "v$VERSION" --repo "$GH_REPO" --notes-file "$NOTES"
+else
+    gh release create "v$VERSION" \
+        "$BUILD_ROOT/dist/$ASSET" "$BUILD_ROOT/dist/$ASSET.sha256" \
+        --repo "$GH_REPO" \
+        --title "GNU IceCat $VERSION" \
+        --notes-file "$NOTES"
+fi

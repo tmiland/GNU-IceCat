@@ -6,7 +6,8 @@ Files: *
 Copyright: 2009-2026 the GNU IceCat maintainers
 License: MPL-2.0 or GPL-2.0+ or LGPL-2.1+
  GNU IceCat is tri-licensed, the same way Mozilla Firefox is: MPL/GPL/LGPL.
- The full licence texts are shipped with the browser under /opt/icecat.
+ Licence texts are available from Mozilla's upstream distribution and, on
+ Debian, from /usr/share/common-licenses.
  .
  The complete corresponding source for this binary is the gnuzilla tree at
  commit 65f2436c426d829bf72c5f2fe51a13c7cff5c219

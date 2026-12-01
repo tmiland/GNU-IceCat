@@ -18,7 +18,9 @@ docker run --rm -v "$dir:/debs:ro" "$img" bash -c '
     set -eo pipefail
     apt-get update -qq
     apt-get install -y -qq --no-install-recommends /debs/'"$name"' >/dev/null
+    test -x /usr/bin/gnu-icecat || { echo "FAIL: /usr/bin/gnu-icecat missing"; exit 1; }
     gnu-icecat --version | grep -q "153.8.0" || { echo "FAIL: --version"; exit 1; }
+    dpkg -V gnu-icecat || { echo "FAIL: dpkg -V reports modified files"; exit 1; }
     # --dump-dom hangs in this container; a headless screenshot exits cleanly
     # and proves libxul, the renderer and the runtime libs all loaded.
     timeout 120 gnu-icecat --headless --screenshot /tmp/shot.png "data:text/html,<h1>ok</h1>" \

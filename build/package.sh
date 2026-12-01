@@ -17,6 +17,8 @@ STAGE="$BUILD_ROOT/stage"
 
 die() { echo "FAIL: $*" >&2; exit 1; }
 
+command -v strip >/dev/null || die "strip not found (binutils)"
+command -v patchelf >/dev/null || die "patchelf not found"
 [ -f "$BUILD_ROOT/version" ] || die "no $BUILD_ROOT/version — run build/build.sh source"
 VERSION=$(cat "$BUILD_ROOT/version")
 PKG_TAR=$(ls "$PKG_DIR"/icecat-*.tar.xz 2>/dev/null | head -n 1) \
@@ -43,8 +45,10 @@ find "$STAGE/opt/icecat" -type f -size +100k -print0 \
             ELF*)
                 strip --strip-unneeded "$f" 2>/dev/null || true
                 # Firefox resolves its sibling libs (libnss3.so, libmozsandbox.so…)
-                # from $ORIGIN; upstream's build sets no RUNPATH here.
-                patchelf --set-rpath '$ORIGIN' "$f" 2>/dev/null || true
+                # from $ORIGIN; upstream's build sets no RUNPATH here. A silent
+                # failure here produces a deb that cannot load XPCOM, so it is
+                # checked after the loop.
+                patchelf --set-rpath '$ORIGIN' "$f" || die "patchelf failed on $f"
                 ;;
         esac
       done
@@ -54,8 +58,16 @@ install -m 0644 "$REPO/build/debian/gnu-icecat.desktop" \
     "$STAGE/usr/share/applications/gnu-icecat.desktop"
 # Icon: gnuzilla's logo, plus the sizes the browser itself ships. (The old
 # img/icecat.png is the README screenshot — never an icon.)
-install -m 0644 "$REPO/img/icecat-logo.png" \
-    "$STAGE/usr/share/icons/hicolor/512x512/apps/icecat.png"
+# The artwork logo is 650x650; hicolor requires the declared size to match.
+icon_src="$REPO/img/icecat-logo.png"
+if command -v convert >/dev/null 2>&1; then
+    convert "$icon_src" -resize 512x512! "$STAGE/usr/share/icons/hicolor/512x512/apps/icecat.png"
+    chmod 0644 "$STAGE/usr/share/icons/hicolor/512x512/apps/icecat.png"
+else
+    install -m 0644 "$icon_src" "$STAGE/usr/share/icons/hicolor/512x512/apps/icecat.png"
+fi
+readelf -d "$STAGE/opt/icecat/libxul.so" | grep -q '\$ORIGIN' \
+    || die "libxul.so has no \$ORIGIN RUNPATH — the payload would not load XPCOM"
 for sz in 16 32 48 64 128; do
     src="$STAGE/opt/icecat/browser/chrome/icons/default/default${sz}.png"
     if [ -f "$src" ]; then

@@ -78,13 +78,21 @@ stage_build() {
     local version
     version=$(cat "$BUILD_ROOT/version") || die "run '$0 source' first"
     mkdir -p "$BUILD_ROOT/home" "$BUILD_ROOT/ccache"
+    # Top-level directory inside the tarball (icecat-153.8.0), resolved on the
+    # host so the container script stays single-quoted.
+    local inner
+    inner=$(tar -tjf "$BUILD_ROOT/gnuzilla/output/icecat-${version}.tar.bz2" | sed -n '1s|/.*||p')
+    [ -n "$inner" ] || die "cannot read the top-level dir of the source tarball"
     container '
         set -euo pipefail
         version='"$version"'
-        src=/build/src/icecat-153.8.0
+        tarball=/build/gnuzilla/output/icecat-"$version".tar.bz2
+        src=/build/src/"$version"
         if [ ! -d "$src" ]; then
             mkdir -p /build/src
-            tar -xjf /build/gnuzilla/output/icecat-"$version".tar.bz2 -C /build/src
+            rm -rf /build/src/'"$inner"'
+            tar -xjf "$tarball" -C /build/src
+            mv /build/src/'"$inner"' "$src"
         fi
         cd "$src"
         # Rust comes from bootstrap (it exits 1 after installing it on Debian);
@@ -102,7 +110,7 @@ stage_build() {
         ./mach package
         test -f /build/obj/dist/icecat-*.tar.xz
     '
-    echo "PASS: obj/dist/bin/icecat"
+    echo "PASS: obj/dist/icecat-*.tar.xz"
 }
 
 case "${1:-}" in
