@@ -52,8 +52,17 @@ install -m 0755 "$REPO/build/debian/gnu-icecat.launcher" "$STAGE/usr/bin/gnu-ice
 ln -s /opt/icecat/icecat "$STAGE/usr/bin/icecat"
 install -m 0644 "$REPO/build/debian/gnu-icecat.desktop" \
     "$STAGE/usr/share/applications/gnu-icecat.desktop"
-install -m 0644 "$REPO/img/icecat.png" \
+# Icon: gnuzilla's logo, plus the sizes the browser itself ships. (The old
+# img/icecat.png is the README screenshot — never an icon.)
+install -m 0644 "$REPO/img/icecat-logo.png" \
     "$STAGE/usr/share/icons/hicolor/512x512/apps/icecat.png"
+for sz in 16 32 48 64 128; do
+    src="$STAGE/opt/icecat/browser/chrome/icons/default/default${sz}.png"
+    if [ -f "$src" ]; then
+        mkdir -p "$STAGE/usr/share/icons/hicolor/${sz}x${sz}/apps"
+        install -m 0644 "$src" "$STAGE/usr/share/icons/hicolor/${sz}x${sz}/apps/icecat.png"
+    fi
+done
 install -m 0644 "$REPO/build/debian/copyright" "$STAGE/usr/share/doc/gnu-icecat/copyright"
 gzip -9n -c "$REPO/build/debian/changelog" > "$STAGE/usr/share/doc/gnu-icecat/changelog.gz"
 chmod 0644 "$STAGE/usr/share/doc/gnu-icecat/changelog.gz"
